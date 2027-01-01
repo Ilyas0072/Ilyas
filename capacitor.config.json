@@ -1,0 +1,6 @@
+{
+  "appId": "com.ilyas.homeexpenses",
+  "appName": "Ilyas Home Expenses",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

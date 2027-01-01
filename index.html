@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ilyas Home Expenses</title>
+<meta name="claude:search" content="A mobile home budget tracker. Add expenses by category and income such as salary, set a monthly budget, see a donut chart of income versus expenses, balance, see the month's total and a category breakdown, browse history by month and delete entries. Has a login and register screen. Data stays on the device. Looks like a simple household budget app.">
+<script src='jspdf.umd.min.js'></script>
+<link href='https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap' rel='stylesheet'>
+<style>
+:root{--bg:#eef6fd;--card:#fff;--text:#14263a;--muted:#5f7790;--brand:#0284c7;--brand-t:#fff;--line:#d9e7f3;--bad:#d92d20;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1824;--card:#14253a;--text:#eaf3fb;--muted:#8fa8c0;--brand:#38bdf8;--brand-t:#04202e;--line:#23384f;--bad:#f97066}}
+:root[data-theme="dark"]{--bg:#0c1824;--card:#14253a;--text:#eaf3fb;--muted:#8fa8c0;--brand:#38bdf8;--brand-t:#04202e;--line:#23384f;--bad:#f97066}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:76px}
+header{background:var(--brand);color:var(--brand-t);padding:16px}
+header h1{margin:0 0 8px;font-size:20px;text-align:center}
+.mon{display:flex;align-items:center;justify-content:space-between}
+.mon button{background:rgba(255,255,255,.2);color:inherit;border:0;border-radius:8px;width:38px;height:38px;font-size:20px;cursor:pointer}
+.mon b{font-size:17px}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.big{font-size:30px;font-weight:700;margin:2px 0}
+.m{color:var(--muted);font-size:14px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--brand)}
+.bar.over i{background:var(--bad)}
+.cat{margin-top:12px}.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
+.btn{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:var(--brand);color:var(--brand-t);font:inherit;font-weight:600;cursor:pointer}
+.del{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:4px 0}
+.del.ask{color:var(--bad);font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;padding:12px 4px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+nav button.on{color:var(--brand);font-weight:700}
+h2{font-size:18px;margin:4px 0 12px}.hide{display:none}
+.empty{color:var(--muted);text-align:center;padding:28px 0}
+.bud{display:flex;gap:8px;margin-top:8px}.bud button{width:90px;margin:0;padding:0;border:1px solid var(--brand);background:none;color:var(--brand);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin-bottom:12px}.seg button{flex:1;border:0;background:none;padding:9px;border-radius:10px;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.dash{text-align:center}.donut{position:relative;width:230px;height:230px;margin:10px auto 18px}.donut svg{width:100%;height:100%;transform:rotate(-90deg)}.dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.leg{display:flex;justify-content:center;gap:12px}.leg>div{flex:1;text-align:left;background:var(--bg);border-radius:12px;padding:10px 12px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+header{position:relative}.lo{position:absolute;right:12px;top:14px;background:rgba(255,255,255,.2);color:inherit;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
+#auth{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font-family:Poppins,system-ui,sans-serif;background:#0b3a6b}
+#auth.hide{display:none}#auth .bg{position:absolute;inset:0;width:100%;height:100%}
+.gl{position:relative;width:min(340px,100%);padding:30px 24px;border:1.5px solid rgba(255,255,255,.65);border-radius:26px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff}
+.gl h2{text-align:center;font-size:30px;font-weight:600;margin:0 0 24px;color:#fff}
+.pill{position:relative;margin-bottom:16px}
+#auth .pill input{border-radius:30px;border:1.5px solid rgba(255,255,255,.75);background:rgba(255,255,255,.08);color:#fff;padding:15px 52px 15px 22px;font-size:16px;font-family:inherit}
+#auth input::placeholder{color:rgba(255,255,255,.9)}
+.pill svg{position:absolute;right:20px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:#fff}
+.arow{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 14px;font-size:13px}
+#auth .ck{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;color:#fff}
+#auth .ck input{width:18px;height:18px;padding:0;accent-color:#fff}
+#auth a{color:#fff;cursor:pointer}
+.aerr{min-height:20px;font-size:13px;color:#ffd6d6;text-align:center;margin-bottom:6px}
+.wbtn{width:100%;padding:15px;border:0;border-radius:30px;background:#fff;color:#1b1b1b;font:inherit;font-weight:600;font-size:16px;cursor:pointer}
+.alt{text-align:center;font-size:13px;margin:18px 0 0}.alt a{font-weight:600}
+html:root:not([data-theme='x']){--bg:#0b3a6b;--card:rgba(255,255,255,.13);--text:#fff;--muted:rgba(255,255,255,.78);--brand:#fff;--brand-t:#0b3a6b;--line:rgba(255,255,255,.35);--bad:#ffb4ab}
+body{font-family:Poppins,system-ui,-apple-system,'Segoe UI',sans-serif;background:linear-gradient(#5aa9e6 0,#2f6fc0 35%,#0b3a6b 100%) fixed}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='xMidYMax slice'%3E%3Cpath d='M0 420 L120 300 L210 380 L300 250 L400 360 V800 H0Z' fill='%234a95d6' opacity='.7'/%3E%3Cpath d='M0 520 L90 440 L190 520 L290 420 L400 500 V800 H0Z' fill='%232a6db5' opacity='.85'/%3E%3Cpath d='M0 650 L110 570 L220 660 L330 580 L400 630 V800 H0Z' fill='%2314427a'/%3E%3C/svg%3E") center bottom/cover no-repeat}
+header{background:transparent}header h1{font-weight:600}
+.card{border:1.5px solid var(--line);border-radius:22px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+nav{background:rgba(11,58,107,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+input,select{border-radius:30px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.7);color:#fff;padding:14px 20px;color-scheme:dark}
+input::placeholder{color:rgba(255,255,255,.8)}option{color:#14263a;background:#fff}
+.btn,.bud button{border-radius:30px}.leg>div{background:rgba(255,255,255,.12)}
+@media print{
+html:root:not([data-theme='x']){--text:#000;--muted:#444;--card:#fff;--line:#ccc;--brand:#000;--bad:#b42318}
+body{background:#fff!important;padding:0!important}body::before,nav,#auth,.lo,.mon button,#xb,#xh,#xm,main section{display:none!important}
+#v-hist{display:block!important}header{background:none!important;color:#000!important}
+.card{background:#fff!important;border:1px solid #ccc!important;color:#000;-webkit-backdrop-filter:none;backdrop-filter:none;break-inside:avoid}
+#hl b[style]{color:#1a7f4b!important}
+}
+</style>
+</head>
+<body>
+<div id='auth'><svg class='bg' viewBox='0 0 400 800' preserveAspectRatio='xMidYMax slice' aria-hidden='true'><defs><linearGradient id='g1' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#e3f5ff'/><stop offset='.28' stop-color='#6fb6ee'/><stop offset='1' stop-color='#0b3a6b'/></linearGradient></defs><rect width='400' height='800' fill='url(#g1)'/><path d='M0 420 L120 300 L210 380 L300 250 L400 360 V800 H0Z' fill='#4a95d6' opacity='.7'/><path d='M0 520 L90 440 L190 520 L290 420 L400 500 V800 H0Z' fill='#2a6db5' opacity='.85'/><path d='M0 650 L110 570 L220 660 L330 580 L400 630 V800 H0Z' fill='#14427a'/></svg>
+<div class='gl' id='pl'><h2>Login</h2>
+<div class='pill'><input id='le' placeholder='Username' autocomplete='username' autocapitalize='none'><svg viewBox='0 0 24 24'><path d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z'/></svg></div>
+<div class='pill'><input id='lp' type='password' placeholder='Password' autocomplete='current-password'><svg viewBox='0 0 24 24'><path d='M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9zm3 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4z'/></svg></div>
+<div class='arow'><label class='ck'><input type='checkbox' id='rm' checked> Remember me</label><a onclick='forgot()'>Forgot Password?</a></div>
+<div class='aerr' id='lerr'></div><button class='wbtn' onclick='doLogin()'>Login</button>
+<p class='alt'>Don’t have an account? <a onclick='swap(1)'>Register</a></p></div>
+<div class='gl hide' id='pr'><h2>Register</h2>
+<div class='pill'><input id='rn' placeholder='Full name' autocomplete='name'><svg viewBox='0 0 24 24'><path d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z'/></svg></div>
+<div class='pill'><input id='rem' placeholder='Username' autocomplete='username' autocapitalize='none'><svg viewBox='0 0 24 24'><path d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z'/></svg></div>
+<div class='pill'><input id='rp' type='password' placeholder='Password' autocomplete='new-password'><svg viewBox='0 0 24 24'><path d='M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9zm3 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4z'/></svg></div>
+<div class='pill'><input id='rc' type='password' placeholder='Confirm password' autocomplete='new-password'><svg viewBox='0 0 24 24'><path d='M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9zm3 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4z'/></svg></div>
+<div class='aerr' id='rerr'></div><button class='wbtn' onclick='doReg()'>Register</button>
+<p class='alt'>Already have an account? <a onclick='swap(0)'>Login</a></p></div>
+<div class='gl hide' id='pf'><h2>Reset password</h2>
+<div class='pill'><input id='fu' placeholder='Username' autocapitalize='none'></div>
+<div class='pill'><input id='fc' placeholder='Verification code' autocapitalize='characters'></div>
+<div class='pill'><input id='fp' type='password' placeholder='New password' autocomplete='new-password'></div>
+<div class='pill'><input id='fq' type='password' placeholder='Confirm new password' autocomplete='new-password'></div>
+<div class='aerr' id='ferr'></div><button class='wbtn' onclick='doReset()'>Reset password</button>
+<p class='alt'><a onclick='swap(0)'>Back to Login</a></p></div>
+<div class='gl hide' id='pc'><h2>Save your code</h2>
+<p style='text-align:center;font-size:14px;margin:0 0 14px'>This is your verification code. You will need it if you forget your password. Write it down now, it is shown only once.</p>
+<div id='rcv' style='text-align:center;font-size:28px;font-weight:600;letter-spacing:3px;margin:0 0 20px'></div>
+<button class='wbtn' onclick='codeDone()'>I have saved it</button></div></div>
+<header><button class='lo' onclick='logout()'>Log out</button><h1>Ilyas Home Expenses</h1>
+<div class="mon"><button onclick="mv(-1)" aria-label="Previous month">‹</button><b id="mt"></b><button onclick="mv(1)" aria-label="Next month">›</button></div></header>
+<main>
+<section id="v-dash" class="dash">
+<div class="card" style="background:var(--brand);color:var(--brand-t);border:0"><div style="font-size:14px;opacity:.85">Account balance</div><div class="big" id="ab"></div><div style="font-size:13px;opacity:.85">All income minus all expenses</div></div>
+<div class="seg"><button id="sm" class="on" onclick="setDM('m')">This month</button><button id="sa" onclick="setDM('a')">All time</button></div>
+<div class="card"><div class="m" id="dp"></div><div class="donut" id="dn"></div><div class="leg" id="lg"></div><p class="m" id="ms" style="margin:14px 0 0"></p></div>
+</section>
+<section id="v-home" class="hide">
+<div class="card"><div class="row"><div><div class="m">Income</div><b id="inc" style="color:#9be8b8;font-size:18px"></b></div><div style="text-align:right"><div class="m">Balance</div><b id="bal" style="font-size:18px"></b></div></div><div class="m" style="margin-top:12px">Spent this month</div><div class="big" id="tot"></div>
+<div class="m" id="bt"></div><div class="bar" id="bb"><i></i></div>
+<div class="bud"><input id="bud" type="number" inputmode="decimal" placeholder="Monthly budget (Rs)"><button onclick="setB()">Set</button></div></div>
+<div class="card"><h2>By category</h2><div id="cats"></div></div>
+</section>
+<section id="v-add" class="hide">
+<h2>Add expense or income</h2>
+<div class="card">
+<label for="typ">Type</label><select id="typ" onchange="fillCat()"><option value="e">Expense</option><option value="i">Income (salary etc.)</option></select>
+<label for="amt">Amount (Rs)</label><input id="amt" type="number" inputmode="decimal" placeholder="0">
+<label for="cat">Category</label><select id="cat"></select>
+<label for="date">Date</label><input id="date" type="date">
+<label for="note">Note (optional)</label><input id="note" placeholder="e.g. weekly vegetables">
+<div id="err" style="color:var(--bad);font-size:14px;margin-top:8px"></div>
+<button class="btn" onclick="add()">Save entry</button>
+<div id="ok" class="m hide" style="margin-top:10px">Saved ✓</div>
+</div>
+</section>
+<section id="v-hist" class="hide">
+<h2>History</h2><button id='xb' class='btn' style='margin:0 0 12px' onclick='exportPdf()'>Export this month to PDF</button><button id='xh' class='btn' style='margin:0 0 12px' onclick='exportHtml()'>Export this month to HTML</button><div class='m' id='xm' style='margin-bottom:10px'></div><div id="hl"></div>
+</section>
+<section id="v-set" class="hide">
+<h2>Settings</h2>
+<div class="card"><div class="m">Signed in as</div><b id="su"></b></div>
+<div class="card"><div class="m">Online database</div><b id="sy">Not connected (saved on this device only)</b></div>
+<div class="card"><b>Change password</b>
+<label for="cp0">Current password</label><input id="cp0" type="password" autocomplete="current-password">
+<label for="cp1">New password</label><input id="cp1" type="password" autocomplete="new-password">
+<label for="cp2">Confirm new password</label><input id="cp2" type="password" autocomplete="new-password">
+<div id="cpe" style="font-size:14px;margin-top:8px"></div>
+<button class="btn" onclick="chPw()">Update password</button></div>
+</section>
+</main>
+<nav>
+<button data-v="dash" class="on" onclick="go('dash')">🍩<br>Dashboard</button>
+<button data-v="home" onclick="go('home')">📊<br>Summary</button>
+<button data-v="add" onclick="go('add')">➕<br>Add</button>
+<button data-v="hist" onclick="go('hist')">📋<br>History</button>
+<button data-v="set" onclick="go('set')">⚙️<br>Settings</button>
+</nav>
+<script>
+var C=[["🛒","Groceries"],["🏠","Rent"],["💡","Electricity"],["🔥","Gas"],["💧","Water"],["🌐","Internet"],["📱","Phone"],["🚌","Transport"],["💊","Medical"],["🎓","Education"],["🔧","Repairs"],["📦","Other"],["🍽️","Food"],["👕","Clothes"],["🥬","Vegetables"]];
+var IC=[["💼","Salary"],["🏪","Business"],["🎁","Gift"],["💰","Other income"]];
+var D={items:[],budget:0};
+var UK="hx",CU=null;
+function save(){try{localStorage.setItem(UK,JSON.stringify(D))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var now=new Date(),cur=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"),pend=null;
+var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function rs(n){return "Rs "+Math.round(n).toLocaleString()}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function mv(d){var p=cur.split("-"),x=new Date(+p[0],+p[1]-1+d,1);cur=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0");draw()}
+function inMonth(){return D.items.filter(function(e){return e.d.slice(0,7)===cur}).sort(function(a,b){return b.d<a.d?-1:b.d>a.d?1:b.id-a.id})}
+function draw(){
+drawDash();var p=cur.split("-"),A=inMonth(),L=A.filter(function(e){return e.t!=="i"}),inc=A.filter(function(e){return e.t==="i"}).reduce(function(s,e){return s+e.a},0),t=L.reduce(function(s,e){return s+e.a},0);
+$("mt").textContent=MN[+p[1]-1]+" "+p[0];
+$("tot").textContent=rs(t);
+$("inc").textContent=rs(inc);$("bal").textContent=(inc-t<0?"-":"")+rs(Math.abs(inc-t));$("bal").style.color=inc-t<0?"var(--bad)":"";
+var b=D.budget;
+if(b>0){$("bt").textContent=t<=b?rs(b-t)+" left of "+rs(b):rs(t-b)+" over budget of "+rs(b);$("bb").style.display="block";$("bb").className="bar"+(t>b?" over":"");$("bb").firstChild.style.width=Math.min(100,t/b*100)+"%"}
+else{$("bt").textContent="No budget set";$("bb").style.display="none"}
+var by={};L.forEach(function(e){by[e.c]=(by[e.c]||0)+e.a});
+var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a]});
+$("cats").innerHTML=ks.length?ks.map(function(k){var pc=by[k]/t*100;return '<div class="cat"><div class="row"><span>'+C[k][0]+" "+C[k][1]+'</span><b>'+rs(by[k])+'</b></div><div class="bar"><i style="width:'+pc+'%"></i></div></div>'}).join(""):'<div class="empty">No expenses this month.</div>';
+$("hl").innerHTML=A.length?A.map(function(e){var k=e.t==="i"?IC:C;return '<div class="card"><div class="row"><b>'+k[e.c][0]+" "+k[e.c][1]+'</b><b'+(e.t==="i"?' style="color:#9be8b8"':'')+'>'+(e.t==="i"?"+":"")+rs(e.a)+'</b></div><div class="m">'+esc(e.d)+(e.n?" · "+esc(e.n):"")+'</div><button class="del'+(pend===e.id?" ask":"")+'" onclick="del('+e.id+')">'+(pend===e.id?"Tap again to delete":"Delete")+'</button></div>'}).join(""):'<div class="empty">Nothing recorded for this month.</div>';
+}
+var dm="m";
+function setDM(m){dm=m;draw()}
+function ring(v,off,col){return v>0?'<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+col+'" stroke-width="5" stroke-dasharray="'+v+' '+(100-v)+'" stroke-dashoffset="'+(-off)+'"/>':''}
+function drawDash(){
+var I=dm==="a"?D.items:inMonth(),inc=0,ex=0,q=cur.split("-");
+I.forEach(function(e){if(e.t==="i")inc+=e.a;else ex+=e.a});
+var tt=inc+ex,pi=tt?inc/tt*100:0,pe=tt?ex/tt*100:0,bal=inc-ex;
+var ab=D.items.reduce(function(s,e){return s+(e.t==="i"?e.a:-e.a)},0);$("ab").textContent=(ab<0?"-":"")+rs(Math.abs(ab));
+$("sm").className=dm==="m"?"on":"";$("sa").className=dm==="a"?"on":"";
+$("dp").textContent=dm==="a"?"All time":MN[+q[1]-1]+" "+q[0];
+$("dn").innerHTML='<svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--line)" stroke-width="5"/>'+ring(pi,0,"var(--brand)")+ring(pe,pi,"#f97316")+'</svg><div class="dc"><div class="m">Balance</div><b style="font-size:24px;color:'+(bal<0?"var(--bad)":"inherit")+'">'+(bal<0?"-":"")+rs(Math.abs(bal))+'</b></div>';
+$("lg").innerHTML='<div><div class="m"><span class="dot" style="background:var(--brand)"></span>Income</div><b>'+rs(inc)+'</b> <span class="m">'+Math.round(pi)+'%</span></div><div><div class="m"><span class="dot" style="background:#f97316"></span>Expenses</div><b>'+rs(ex)+'</b> <span class="m">'+Math.round(pe)+'%</span></div>';
+$("ms").textContent=!tt?"Add income and expenses to see your chart.":inc<=0?"No income added yet.":bal>=0?"You kept "+Math.round(bal/inc*100)+"% of your income 🎉":"Spending is "+rs(-bal)+" above income.";
+}
+function swap(r){['pl','pr','pf','pc'].forEach(function(p,i){$(p).classList.toggle('hide',i!==r)});['lerr','rerr','ferr'].forEach(function(i){$(i).textContent=''})}
+function users(){try{return JSON.parse(localStorage.getItem('hx_users')||'{}')}catch(x){return{}}}
+async function hs(s){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(x){return s}}
+async function doReg(){
+var n=$('rn').value.trim(),e=$('rem').value.trim().toLowerCase(),p=$('rp').value,U=users(),m='';
+if(!n||!e||!p)m='Please fill in all fields.';else if(!/^[a-z0-9._-]{3,20}$/.test(e))m='Username must be 3 to 20 characters: letters, numbers, . _ -';else if(p.length<6)m='Password must be at least 6 characters.';else if(p!==$('rc').value)m='Passwords do not match.';else if(U[e])m='This username is already taken.';
+if(m){$('rerr').textContent=m;return}
+U[e]={n:n,h:await hs(e+':'+p)};
+try{localStorage.setItem('hx_users',JSON.stringify(U))}catch(x){$('rerr').textContent='Could not save on this device.';return}
+enter(e,true)}
+async function doLogin(){
+var e=$('le').value.trim().toLowerCase(),p=$('lp').value,U=users();
+if(!U[e]||U[e].h!==await hs(e+':'+p)){$('lerr').textContent='Wrong email or password.';return}
+enter(e,$('rm').checked)}
+var PE=null;
+function newCode(){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(8),s='';crypto.getRandomValues(b);for(var i=0;i<8;i++){s+=a[b[i]%a.length];if(i===3)s+='-'}return s}
+async function issue(e){var U=users(),c=newCode();U[e].r=await hs(e+':rc:'+c);try{localStorage.setItem('hx_users',JSON.stringify(U))}catch(x){}try{localStorage.setItem('hx_pend',JSON.stringify({e:e,c:c}))}catch(x){}$('rcv').textContent=c;PE=e;swap(3)}
+function codeDone(){var e=PE;PE=null;$('rcv').textContent='';try{localStorage.removeItem('hx_pend')}catch(x){}if(e)start(e)}
+async function doReset(){
+var e=$('fu').value.trim().toLowerCase(),w=$('fc').value.toUpperCase().replace(/[^A-Z0-9]/g,''),p=$('fp').value,U=users(),m='';
+if(!e||!w||!p)m='Please fill in all fields.';else if(p.length<6)m='Password must be at least 6 characters.';else if(p!==$('fq').value)m='Passwords do not match.';else if(!U[e]||!U[e].r||U[e].r!==await hs(e+':rc:'+w.slice(0,4)+'-'+w.slice(4)))m='Wrong username or verification code.';
+if(m){$('ferr').textContent=m;return}
+U[e].h=await hs(e+':'+p);
+try{localStorage.setItem('hx_users',JSON.stringify(U))}catch(x){$('ferr').textContent='Could not save on this device.';return}
+try{localStorage.setItem('hx_sess',e)}catch(x){}
+issue(e)}
+function enter(e,keep){try{(keep?localStorage:sessionStorage).setItem('hx_sess',e)}catch(x){}if(users()[e].r)start(e);else issue(e)}
+function start(e){
+CU=e;UK='hx_'+e;D={items:[],budget:0};
+try{var raw=localStorage.getItem(UK);if(!raw&&!localStorage.getItem('hx_mig')){raw=localStorage.getItem('hx');localStorage.setItem('hx_mig','1')}var r=JSON.parse(raw||'null');if(r&&r.items)D=r}catch(x){}
+dbStart();$('auth').classList.add('hide');['le','lp','rn','rem','rp','rc','fu','fc','fp','fq','cp0','cp1','cp2'].forEach(function(i){$(i).value=''});
+go('dash')}
+function logout(){try{localStorage.removeItem('hx_sess');sessionStorage.removeItem('hx_sess')}catch(x){}if(UNS){UNS();UNS=null}PC=null;CU=null;D={items:[],budget:0};draw();$('auth').classList.remove('hide');swap(0)}
+function forgot(){swap(2)}
+function boot(){
+dbInit();
+if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem){DLX=nativeDL();$('xb').classList.remove('hide');$('xh').classList.remove('hide')}
+try{if(window.claude&&claude.use)claude.use('downloads').then(function(d){if(d){DLX=d;$('xb').classList.remove('hide');$('xh').classList.remove('hide')}}).catch(function(){})}catch(x){}
+$('auth').addEventListener('keydown',function(ev){if(ev.key==='Enter'){var v=['pl','pr','pf'].filter(function(p){return !$(p).classList.contains('hide')})[0];if(v==='pl')doLogin();else if(v==='pr')doReg();else if(v==='pf')doReset()}});
+var e=null;try{e=localStorage.getItem('hx_sess')||sessionStorage.getItem('hx_sess')}catch(x){}
+var pd=null;try{pd=JSON.parse(localStorage.getItem('hx_pend')||'null')}catch(x){}
+if(pd&&users()[pd.e]){$('rcv').textContent=pd.c;PE=pd.e;swap(3);return}
+if(e&&users()[e]){if(users()[e].r)start(e);else issue(e)}}
+var DLX=null;
+function nativeDL(){return{save:async function(o){var d=o.data,b64;
+if(typeof d==='string')b64=btoa(unescape(encodeURIComponent(d)));
+else b64=await new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=rej;r.readAsDataURL(d)});
+await Capacitor.Plugins.Filesystem.writeFile({path:'HomeExpenses/'+o.filename,data:b64,directory:'DOCUMENTS',recursive:true});
+window.SAVEDIN=' to Documents/HomeExpenses'}}}
+async function exportHtml(){
+if(!DLX){$('xm').textContent='This Claude app cannot save files. Open this page in your phone browser (such as Chrome) and tap the button again.';return}
+var A=inMonth().slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.id-b.id}),q=cur.split('-'),per=MN[+q[1]-1]+' '+q[0],inc=0,ex=0;
+A.forEach(function(e){if(e.t==='i')inc+=e.a;else ex+=e.a});
+var rows=A.map(function(e){var k=e.t==='i'?IC:C;return '<tr><td>'+esc(e.d)+'</td><td>'+(e.t==='i'?'Income':'Expense')+'</td><td>'+k[e.c][0]+' '+esc(k[e.c][1])+'</td><td>'+esc(e.n||'')+'</td><td class="r'+(e.t==='i'?' g':'')+'">'+(e.t==='i'?'+':'')+rs(e.a)+'</td></tr>'}).join('');
+var html='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ilyas Home Expenses - '+per+'</title><style>body{font:15px system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#14263a}h1{font-size:22px;margin:0}.s{display:flex;gap:12px;margin:14px 0}.s div{flex:1;background:#eef6fd;border-radius:12px;padding:10px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid #d9e7f3}.r{text-align:right}.g{color:#1a8f4d}</style></head><body><h1>Ilyas Home Expenses</h1><p>History for '+per+'</p><div class="s"><div>Income<br><b>'+rs(inc)+'</b></div><div>Expenses<br><b>'+rs(ex)+'</b></div><div>Balance<br><b>'+(inc<ex?'-':'')+rs(Math.abs(inc-ex))+'</b></div></div><table><tr><th>Date</th><th>Type</th><th>Category</th><th>Note</th><th class="r">Amount</th></tr>'+rows+'</table></body></html>';
+try{await DLX.save({filename:'home-expenses-'+cur+'.html',data:html});$('xm').textContent='HTML file saved ✓'+(window.SAVEDIN||'')}catch(x){if(!x||x.code!=='declined')$('xm').textContent=x&&(x.code==='host_unavailable'||x.code==='unavailable')?'This Claude app cannot save files. Open this page in your phone browser (such as Chrome) and tap the button again.':'Could not save the file.'}}
+function cl(s){return String(s).replace(/[^\x20-\x7E]/g,'?')}
+async function exportPdf(){
+var msg=function(t){$('xm').textContent=t};
+if(!DLX){msg('This Claude app cannot save files. Open this page in your phone browser (such as Chrome) and tap the button again.');return}
+if(!window.jspdf){msg('The PDF tool did not load. Check your internet connection and reload.');return}
+var A=inMonth().slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.id-b.id}),q=cur.split('-'),per=MN[+q[1]-1]+' '+q[0],inc=0,ex=0;
+A.forEach(function(e){if(e.t==='i')inc+=e.a;else ex+=e.a});
+var doc=new jspdf.jsPDF(),y=20;
+doc.setFontSize(18);doc.text('Ilyas Home Expenses',14,y);y+=8;
+doc.setFontSize(11);doc.text('History for '+per,14,y);y+=6;
+doc.text('Income: '+rs(inc)+'    Expenses: '+rs(ex)+'    Balance: '+(inc<ex?'-':'')+rs(Math.abs(inc-ex)),14,y);y+=10;
+doc.setFont('helvetica','bold');doc.text('Date',14,y);doc.text('Type',40,y);doc.text('Category',62,y);doc.text('Note',100,y);doc.text('Amount',196,y,{align:'right'});y+=3;doc.line(14,y,196,y);y+=6;doc.setFont('helvetica','normal');
+A.forEach(function(e){
+if(y>280){doc.addPage();y=20}
+var k=e.t==='i'?IC:C;
+doc.text(e.d,14,y);doc.text(e.t==='i'?'Income':'Expense',40,y);doc.text(cl(k[e.c][1]),62,y);doc.text(cl(e.n||'').slice(0,30),100,y);doc.text((e.t==='i'?'+':'')+rs(e.a),196,y,{align:'right'});y+=7});
+if(!A.length)doc.text('No entries this month.',14,y);
+try{await DLX.save({filename:'home-expenses-'+cur+'.pdf',data:doc.output('blob')});msg('PDF saved ✓'+(window.SAVEDIN||''))}catch(x){if(!x||x.code!=='declined')msg(x&&(x.code==='host_unavailable'||x.code==='unavailable')?'This Claude app cannot save files. Open this page in your phone browser (such as Chrome) and tap the button again.':'Could not save the PDF.')}}
+async function chPw(){
+var U=users(),a=$('cp0').value,p=$('cp1').value,m='',o=$('cpe');
+if(!CU||!U[CU])m='Please log in again.';else if(!a||!p)m='Please fill in all fields.';else if(p.length<6)m='New password must be at least 6 characters.';else if(p!==$('cp2').value)m='New passwords do not match.';else if(U[CU].h!==await hs(CU+':'+a))m='Current password is wrong.';else if(a===p)m='Choose a different password.';
+if(m){o.style.color='var(--bad)';o.textContent=m;return}
+U[CU].h=await hs(CU+':'+p);
+try{localStorage.setItem('hx_users',JSON.stringify(U))}catch(x){o.style.color='var(--bad)';o.textContent='Could not save on this device.';return}
+['cp0','cp1','cp2'].forEach(function(i){$(i).value=''});o.style.color='';o.textContent='Password updated ✓'}
+var DB=null,UID=null,PC=null,UNS=null;
+function setSync(t){var s=$('sy');if(s)s.textContent=t}
+function cKey(){return 'u_'+String(CU).replace(/[^a-z0-9]/g,'_')}
+async function dbInit(){try{if(!(window.claude&&claude.use))return;var d=await claude.use('db'),u=await claude.use('user');if(!d||!u)return;var id=await u.id();if(!id)return;DB=d;UID=id;if(CU)dbStart()}catch(x){}}
+function dbSet(e){if(PC)PC.doc(String(e.id)).set({id:e.id,a:e.a,t:e.t,c:e.c,d:e.d,n:e.n||''}).catch(function(){setSync('Not saved online')})}
+function dbDel(id){if(PC)PC.doc(String(id)).delete().catch(function(){setSync('Not saved online')})}
+function dbBud(){if(PC)PC.doc('budget').set({b:D.budget}).catch(function(){setSync('Not saved online')})}
+function dbStart(){
+if(!DB||!UID||!CU)return;
+if(UNS){UNS();UNS=null}
+PC=DB.collection('data/users/'+UID+'/lists/'+cKey());
+UNS=PC.onSnapshot(function(s){
+var fc=s.metadata.fromCache;if(fc&&s.empty)return;
+var items=[],b=0,hb=false,ids={};
+s.docs.forEach(function(x){var v=x.data()||{};if(x.id==='budget'){hb=true;b=+v.b||0}else if(v.a>0){var n=+v.id||+x.id;ids[n]=1;items.push({id:n,a:v.a,t:v.t,c:v.c,d:v.d,n:v.n||''})}});
+if(!fc){var fk='hx_up_'+UID+cKey(),dn=null;try{dn=localStorage.getItem(fk)}catch(x){}
+if(!dn){try{localStorage.setItem(fk,'1')}catch(x){}
+var up=D.items.filter(function(e){return !ids[e.id]}),ub=!hb&&D.budget>0;
+up.forEach(dbSet);if(ub)dbBud();
+if(up.length||ub)return}}
+D.items=items;D.budget=b;save();draw();setSync('Connected, syncing in real time')
+},function(){setSync('Not connected (saved on this device only)')});
+setSync('Connecting...')}
+function del(id){if(pend===id){D.items=D.items.filter(function(e){return e.id!==id});pend=null;save();dbDel(id)}else pend=id;draw()}
+function add(){
+var a=parseFloat($("amt").value),d=$("date").value;
+if(!(a>0)||!d){$("err").textContent="Enter an amount and a date.";return}
+$("err").textContent="";
+D.items.push({id:Date.now(),a:a,t:$("typ").value,c:+$("cat").value,d:d,n:$("note").value.trim()});save();dbSet(D.items[D.items.length-1]);
+$("amt").value="";$("note").value="";cur=d.slice(0,7);draw();
+$("ok").classList.remove("hide");setTimeout(function(){$("ok").classList.add("hide")},1800);
+}
+function setB(){var v=parseFloat($("bud").value);D.budget=v>0?v:0;$("bud").value="";save();dbBud();draw()}
+function go(v){["dash","home","add","hist","set"].forEach(function(x){$("v-"+x).classList.toggle("hide",x!==v)});
+document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});if(v==="set"){var uu=users()[CU];$("su").textContent=(uu&&uu.n?uu.n+" (":"")+CU+(uu&&uu.n?")":"");$("cpe").textContent=""}
+pend=null;draw();window.scrollTo(0,0)}
+function fillCat(){var k=$("typ").value==="i"?IC:C;$("cat").innerHTML=k.map(function(c,i){return '<option value="'+i+'">'+c[0]+" "+c[1]+"</option>"}).join("")}
+fillCat();
+$("date").value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+draw();
+boot();
+</script>
+</body>
+</html>
